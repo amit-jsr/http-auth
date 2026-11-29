@@ -93,6 +93,7 @@ order = db.get_order(42)        # order.owner_id = "ravi"
 if user.role != "admin" and order.owner_id != user.id:
     return 403                  # amit isn't the owner
 ```
+(Return 404 instead of 403 if you don't want to confirm that order 42 exists. Pick one policy and use it consistently.)
 
 **This check is the one most often forgotten.** Without it:
 ```
@@ -103,9 +104,10 @@ That's the **IDOR** vulnerability (Insecure Direct Object Reference), covered in
 
 The correct way is often to filter directly in the query:
 ```sql
-SELECT * FROM orders WHERE id = 42 AND owner_id = 'amit';
+SELECT * FROM orders WHERE id = %s AND owner_id = %s;   -- parameters: (42, current_user.id)
 -- no row → return 404
 ```
+Pass values as query parameters, never by string concatenation (SQL injection). Putting the check in the query means a forgotten `if` can't leak data, since the database never returns the row.
 
 ### Model 3: Attribute-Based Access Control (ABAC)
 
@@ -120,6 +122,8 @@ Rule: allow orders:update
 
 - **Good for:** complex enterprise rules (insurance, banking, healthcare).
 - **Tools:** OPA (Open Policy Agent), AWS Cedar / Verified Permissions, Casbin.
+
+A related model is **relationship-based access control (ReBAC)**: permissions follow relationships in a graph ("amit is an editor of folder X; documents inside X inherit it"). It's used by Google Drive-style sharing, and implemented by systems like SpiceDB and OpenFGA (inspired by Google's Zanzibar).
 
 ### Model 4: Scopes (permissions attached to a token)
 
@@ -144,6 +148,7 @@ WWW-Authenticate: Bearer error="insufficient_scope", scope="orders:create"
 - A **role** answers: what is this **user** allowed to do?
 - A **scope** answers: what is this **token** allowed to do?
 - Final permission = role ∩ scope. Example: neha is an admin, but a third-party app got a token from her with only `orders:read`, so that app can only read.
+- A scope can never grant more than the user has. If a user has no right to delete orders, a token with `orders:delete` still can't delete them. The server evaluates both.
 
 ### Model 5: Policy documents (AWS IAM)
 
@@ -174,6 +179,7 @@ How AWS evaluates a request:
 3. Any "Allow" that matches → ALLOW
 4. Otherwise → DENY
 ```
+This is simplified: AWS also evaluates resource policies (e.g. an S3 bucket policy), permission boundaries, and organization-level service control policies (SCPs). A `Deny` in any of them still wins.
 
 ### Where to place authorization checks
 

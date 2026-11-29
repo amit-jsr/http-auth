@@ -6,7 +6,7 @@ Notes (and later, runnable code) on how clients prove who they are, and what the
 
 | Folder | Topic |
 |---|---|
-| [01_http_basics](01_http_basics/notes.md) | HTTP vs HTTPS, request/response shape, methods |
+| [01_http_basics](01_http_basics/notes.md) | HTTP vs HTTPS (TLS), request/response shape, methods, statelessness, status codes |
 | [02_basic_auths](02_basic_auths/notes.md) | Basic (Base64, password hashing) and Digest (nonce, MD5) |
 | [03_api_key](03_api_key/notes.md) | API keys for apps and services |
 | [04_tokens](04_tokens/notes.md) | Opaque tokens, JWT, login flow, refresh |

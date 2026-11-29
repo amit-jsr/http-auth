@@ -50,7 +50,9 @@ The client then re-authorizes with its old scopes plus the new ones.
 
 **7. Issuer check on the callback.** The client records the authorization server's `issuer`. When the authorization code comes back, it compares the returned `iss` parameter to the recorded issuer with a plain string comparison. This prevents mix-up attacks.
 
-**8. STDIO servers are different.** A local MCP server using the STDIO transport should not follow this flow. It reads credentials from the environment instead, for example an API key from an environment variable, with no OAuth involved.
+**8. Transport rules that follow from this.** The client sends the access token in the `Authorization: Bearer` header on **every** HTTP request, even within one logical session, and **never in the URI query string** (it would leak into logs). PKCE must use `S256`, and redirect URIs must be `localhost` or HTTPS. The authorization server also advertises its `iss` per RFC 9207, which is what the issuer check in item 7 compares against.
+
+**9. STDIO servers are different.** A local MCP server using the STDIO transport should not follow this flow. It reads credentials from the environment instead, for example an API key from an environment variable, with no OAuth involved.
 
 ## What the spec leaves to you
 

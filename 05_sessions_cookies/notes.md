@@ -28,6 +28,9 @@ sessions table:
 session_id        | user_id | expires_at
 a8f3k2m9x7q1w4e6  | amit    | 2025-11-30 18:30:00
 ```
+- The `session_id` must be unguessable: a secure random value with at least 128 bits of entropy (the example is shortened for readability). Anyone who guesses or steals it *is* you.
+- **Always issue a new session ID at login**, and discard any pre-login one. Otherwise an attacker who planted a known ID in your browser before you logged in (session fixation) would inherit your logged-in session.
+- Real systems often keep this table in a fast store like Redis, with the expiry handled by the store.
 
 **Step 3: The server responds with Set-Cookie**
 ```
@@ -38,7 +41,7 @@ Content-Type: application/json
 {"message": "logged in"}
 ```
 
-**Step 4: The browser stores the cookie. Every later request includes it automatically:**
+**Step 4: The browser stores the cookie. Every later request to a matching domain and path includes it automatically (and `Secure` cookies only over HTTPS):**
 ```
 GET /orders/42 HTTP/1.1
 Host: shop.com
@@ -58,18 +61,20 @@ The server deletes the row from the sessions table and responds:
 HTTP/1.1 200 OK
 Set-Cookie: session_id=; Max-Age=0
 ```
-`Max-Age=0` tells the browser to delete the cookie.
+`Max-Age=0` tells the browser to delete the cookie. The deleting `Set-Cookie` must use the same `Path` and `Domain` as the original, or the browser treats it as a different cookie and keeps the old one. Deleting the server-side row is the part that really ends the session, since a copied cookie value would otherwise still work.
 
 ### Cookie attributes (the parts after `;`)
 
 | Attribute | Meaning |
 |---|---|
-| `HttpOnly` | JavaScript on the page **can't read** this cookie. It protects against stolen-cookie attacks (XSS). |
+| `HttpOnly` | JavaScript on the page **can't read** this cookie (`document.cookie` won't show it). It stops XSS from *stealing* the cookie, but not from making requests as you (see [09_attacks](../09_attacks/notes.md)). |
 | `Secure` | The browser sends the cookie **only over HTTPS**. |
-| `SameSite=Lax` | The browser **doesn't send** the cookie on most requests started by other websites. It protects against CSRF. Values: `Strict`, `Lax`, `None`. |
-| `Path=/` | The cookie is sent for all paths on this server. |
-| `Max-Age=86400` | The cookie expires after 86400 seconds (24 hours). Without it, the cookie is deleted when the browser closes. |
-| `Domain=shop.com` | Which domains receive the cookie. If omitted, only the exact host that set it. |
+| `SameSite=Lax` | The browser **doesn't send** the cookie on cross-site subrequests (`POST` forms, `fetch`, images, iframes). It still sends it on top-level navigations that use `GET`, such as clicking a link. It protects against CSRF. `Strict` blocks even those, and `None` allows all cross-site sending (and requires `Secure`). Browsers treat a missing `SameSite` as `Lax`. |
+| `Path=/` | The cookie is sent for all paths on this server. It's a convenience, not a security boundary. |
+| `Max-Age=86400` | The cookie expires after 86400 seconds (24 hours). `Expires=<date>` is the older equivalent. Without either, it's a *session cookie*, which the browser drops when the browser session ends. |
+| `Domain=shop.com` | Which domains receive the cookie. If omitted, only the exact host that set it. If set, subdomains (`api.shop.com`) receive it too. |
+
+"Same site" means the same registrable domain (`shop.com` and `api.shop.com` are the same site), which is looser than "same origin". A cookie is limited to about 4 KB, and a name prefix like `__Host-session_id` makes browsers enforce `Secure`, `Path=/` and no `Domain`.
 
 ### Session cookie vs Bearer token
 
@@ -80,6 +85,6 @@ Set-Cookie: session_id=; Max-Age=0
 | Where the client stores it | The browser's cookie store | Wherever your code saves it (memory, file, local storage) |
 | Server storage | Sessions table (like an opaque token) | None with a JWT; table with an opaque token |
 | Typical use | Websites in a browser | Mobile apps, APIs, service-to-service |
-| Main attack risk | CSRF (browser sends it automatically) | Theft (if stored where JavaScript can read it) |
+| Main attack risk | CSRF (browser sends it automatically) | Theft via XSS (if stored where JavaScript can read it) |
 
 **The core difference:** a cookie is about **how the value is carried** (the browser handles it automatically). A session ID is basically an opaque token. You can even put a JWT inside a cookie: `Cookie: token=eyJ...`.

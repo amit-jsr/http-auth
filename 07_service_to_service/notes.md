@@ -1,26 +1,10 @@
-## Service-to-service authentication
+# Service-to-service authentication
 
-Here, one server (Service A, e.g. an order service) calls another server (Service B, e.g. a payment service). No human logs in. Service A has to prove its identity to Service B. There are 4 standard methods.
+One server (Service A, e.g. an order service) calls another (Service B, e.g. a payment service). No human logs in, so Service A has to prove its identity to Service B.
 
-### Method 1: API key
+Service B can also accept a plain **API key**, covered in [03_api_key](../03_api_key/notes.md) (service keys work the same way as personal keys). The 4 methods below are the other standard ones.
 
-Same as before, but the key belongs to a service instead of a person.
-
-```
-POST /payments HTTP/1.1
-Host: payments.internal.com
-X-API-Key: sk_svc_7h2k9m4x1q
-Content-Type: application/json
-Content-Length: 33
-
-{"item": "laptop", "quantity": 1}
-```
-
-- **Setup:** an admin generates the key on Service B and stores it in Service A's config or a secrets manager.
-- **Verification:** Service B looks up the key in its key table.
-- **Weakness:** a long-lived secret is sent on every request.
-
-### Method 2: OAuth 2.0 client credentials
+### Method 1: OAuth 2.0 client credentials
 
 This is the server version of "log in once, get a token."
 
@@ -68,7 +52,7 @@ Authorization: Bearer eyJhbGciOiJSUzI1NiJ9...
 
 **Secret sent:** once per hour (when getting a token), not on every request.
 
-### Method 3: HMAC request signing
+### Method 2: HMAC request signing
 
 The secret is never sent. Service A sends a signature computed from the request.
 
@@ -119,7 +103,7 @@ What this guarantees:
 
 The header names (`X-Key-Id`, `X-Signature`) differ by provider. AWS SigV4 uses this same approach with more fields in the string to sign, and sends the result as `Authorization: AWS4-HMAC-SHA256 Credential=..., SignedHeaders=..., Signature=...`.
 
-### Method 4: mTLS (mutual TLS)
+### Method 3: mTLS (mutual TLS)
 
 Authentication happens in the TLS layer, before any HTTP text is sent. No auth header is used.
 
@@ -145,7 +129,7 @@ Authentication happens in the TLS layer, before any HTTP text is sent. No auth h
 
 **Secret sent:** never. The private key stays on the machine.
 
-### Method 5: Cloud IAM role (AWS)
+### Method 4: Cloud IAM role (AWS)
 
 **Setup:** an admin attaches an IAM role to Service A's Lambda or EC2, with a policy like:
 ```json
@@ -156,7 +140,7 @@ Authentication happens in the TLS layer, before any HTTP text is sent. No auth h
 ```
 1. AWS automatically provides temporary credentials to the Lambda/EC2
    (access key + secret key + session token, rotated automatically, valid for hours)
-2. The AWS SDK signs each request with SigV4 (HMAC, same as Method 3)
+2. The AWS SDK signs each request with SigV4 (HMAC, same idea as Method 2)
 3. Service B (API Gateway with IAM auth) verifies the signature through AWS
    and checks the role's policy
 ```

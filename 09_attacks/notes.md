@@ -1,4 +1,4 @@
-## Security attacks on auth
+# Security attacks on auth
 
 ### Attack 1: CSRF (Cross-Site Request Forgery)
 
@@ -78,43 +78,21 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
 
 **The cause:** the server authenticates the user, but **doesn't check that the user owns the resource**.
 
-**The setup:** amit is logged in and views his own order:
+**The attack:** amit is logged in and views his own order, then changes the number:
 ```
-GET /orders/42 HTTP/1.1
-Host: api.shop.com
+GET /orders/42 HTTP/1.1          ← his own order
 Authorization: Bearer <amit's valid token>
-```
 
-**The attack:** amit changes the number:
-```
-GET /orders/43 HTTP/1.1
-Host: api.shop.com
+GET /orders/43 HTTP/1.1          ← ravi's order, and the server returns it
 Authorization: Bearer <amit's valid token>
-```
-
-The vulnerable server code:
-```python
-order = db.query("SELECT * FROM orders WHERE id = %s", [order_id])
-return order       # returns ravi's order: name, address, phone
 ```
 
 A script that loops through 1 to 1,000,000 downloads every customer's data.
 
-**Prevention:**
-```python
-order = db.query(
-    "SELECT * FROM orders WHERE id = %s AND owner_id = %s",
-    [order_id, current_user.id]
-)
-if not order:
-    return 404
-```
+**Prevention:** an ownership check on every resource access (`WHERE id = %s AND owner_id = current_user`, no row → 404). The full explanation and code are in [08_authorization](../08_authorization/notes.md), under "Model 2: Ownership".
 
-| Defense | How it works |
-|---|---|
-| An ownership check on every resource access | `AND owner_id = current_user` |
-| Random IDs (UUIDs) | `/orders/9b2e4f1c-...` can't be guessed. This **adds** protection but does not replace the ownership check. |
-| Test it | Call the API with user A's token on user B's resource. The result should be 403 or 404. |
+- Random IDs (UUIDs) can't be guessed. This **adds** protection but does not replace the ownership check.
+- Test it: call the API with user A's token on user B's resource. The result should be 403 or 404.
 
 IDOR is the most common API vulnerability. It's #1 in the OWASP API Security Top 10, under the name "Broken Object Level Authorization."
 
@@ -137,5 +115,3 @@ IDOR is the most common API vulnerability. It's #1 in the OWASP API Security Top
 | CSRF | Cookie sessions | Browser sends cookies automatically | `SameSite` cookie, CSRF token |
 | XSS theft | Tokens readable by JavaScript | Attacker's script runs on your page | Escape output, `HttpOnly`, CSP |
 | IDOR | Any API | Missing ownership check | `WHERE owner_id = current_user` |
-
-That covers the whole topic. You've now been through HTTP and HTTPS, the authentication methods (Basic, Digest, API key, tokens, cookies, OAuth), service-to-service auth, authorization models, and the attacks. A good way to lock it in is to build a small FastAPI app that has each method plus the defenses, and then try the attacks against it.

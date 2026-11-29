@@ -1,4 +1,4 @@
-## Authorization: deciding what you're allowed to do
+# Authorization: deciding what you're allowed to do
 
 At this point the server already knows **who** you are (from the token, cookie, API key or signature). Authorization answers: **may this identity do this action on this resource?**
 
@@ -99,7 +99,7 @@ if user.role != "admin" and order.owner_id != user.id:
 GET /orders/42  with amit's valid token
 → returns ravi's order
 ```
-That's the **IDOR** vulnerability (Insecure Direct Object Reference), covered in #4.
+That's the **IDOR** vulnerability (Insecure Direct Object Reference), covered in [09_attacks](../09_attacks/notes.md).
 
 The correct way is often to filter directly in the query:
 ```sql
@@ -197,5 +197,3 @@ Good practice:
 | ABAC | Attributes and context | Same department, office hours | Enterprise rules |
 | Scopes | Token's granted permissions | Token can only read | OAuth, third-party apps |
 | IAM policies | JSON Allow/Deny statements | Allow s3:GetObject | Cloud resources |
-
-**Next:** #4, security attacks on auth: CSRF, XSS token theft and IDOR.

@@ -1,4 +1,4 @@
-## OAuth 2.0 authorization code flow ("Sign in with Google")
+# OAuth 2.0 authorization code flow ("Sign in with Google")
 
 ### The problem it solves
 
@@ -156,5 +156,3 @@ Authorization: Bearer ya29.a0AfB_byC...
 - **OAuth 2.0** gives an `access_token`, which means "this app may access these resources." It's authorization.
 - **OpenID Connect (OIDC)** adds `scope=openid` and the `id_token`, which means "this is who the user is." It's authentication.
 - "Sign in with Google" = OAuth 2.0 + OIDC.
-
-**Next:** #3, authorization (roles, scopes, and how the server decides 403).

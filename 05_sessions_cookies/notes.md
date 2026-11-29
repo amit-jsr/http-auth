@@ -1,13 +1,4 @@
-Yes. Four topics are left, in this order:
-
-1. **Sessions and cookies**: how browsers stay logged in (the most common method on websites)
-2. **OAuth authorization code flow**: "Sign in with Google," where an app accesses your data without your password
-3. **Authorization (the permission part)**: roles, scopes, and how the server decides 403
-4. **Security attacks on auth**: CSRF, XSS token theft, and IDOR, plus how each is prevented
-
-Starting with #1.
-
-## Sessions and cookies
+# Sessions and cookies
 
 This is how a browser stays logged in on a normal website without your code adding an `Authorization` header.
 
@@ -92,5 +83,3 @@ Set-Cookie: session_id=; Max-Age=0
 | Main attack risk | CSRF (browser sends it automatically) | Theft (if stored where JavaScript can read it) |
 
 **The core difference:** a cookie is about **how the value is carried** (the browser handles it automatically). A session ID is basically an opaque token. You can even put a JWT inside a cookie: `Cookie: token=eyJ...`.
-
-**Next:** #2, the OAuth authorization code flow ("Sign in with Google").

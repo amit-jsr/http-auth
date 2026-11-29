@@ -100,7 +100,7 @@ if user.role != "admin" and order.owner_id != user.id:
 GET /orders/42  with amit's valid token
 → returns ravi's order
 ```
-That's the **IDOR** vulnerability (Insecure Direct Object Reference), covered in [09_attacks](../09_attacks/notes.md).
+That's the **IDOR** vulnerability (Insecure Direct Object Reference), covered in [09_security](../09_security/notes.md).
 
 The correct way is often to filter directly in the query:
 ```sql

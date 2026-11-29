@@ -67,7 +67,7 @@ Set-Cookie: session_id=; Max-Age=0
 
 | Attribute | Meaning |
 |---|---|
-| `HttpOnly` | JavaScript on the page **can't read** this cookie (`document.cookie` won't show it). It stops XSS from *stealing* the cookie, but not from making requests as you (see [09_attacks](../09_attacks/notes.md)). |
+| `HttpOnly` | JavaScript on the page **can't read** this cookie (`document.cookie` won't show it). It stops XSS from *stealing* the cookie, but not from making requests as you (see [09_security](../09_security/notes.md)). |
 | `Secure` | The browser sends the cookie **only over HTTPS**. |
 | `SameSite=Lax` | The browser **doesn't send** the cookie on cross-site subrequests (`POST` forms, `fetch`, images, iframes). It still sends it on top-level navigations that use `GET`, such as clicking a link. It protects against CSRF. `Strict` blocks even those, and `None` allows all cross-site sending (and requires `Secure`). Browsers treat a missing `SameSite` as `Lax`. |
 | `Path=/` | The cookie is sent for all paths on this server. It's a convenience, not a security boundary. |

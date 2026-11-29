@@ -1,4 +1,4 @@
-# Auth labs: from Basic to OAuth and MCP
+# Auth labs: from Basic to OAuth
 
 Notes (and later, runnable code) on how clients prove who they are, and what the server then allows.
 
@@ -14,8 +14,9 @@ Notes (and later, runnable code) on how clients prove who they are, and what the
 | [06_oauth_code_flow](06_oauth_code_flow/notes.md) | "Sign in with Google", PKCE, OIDC |
 | [07_service_to_service](07_service_to_service/notes.md) | Client credentials, HMAC, mTLS, IAM |
 | [08_authorization](08_authorization/notes.md) | RBAC, ownership, ABAC, scopes, 401 vs 403 |
-| [09_attacks](09_attacks/notes.md) | CSRF, XSS token theft, IDOR |
-| [10_mcp_auth](10_mcp_auth/notes.md) | MCP authorization on top of OAuth 2.1 |
+| [09_security](09_security/notes.md) | Attacks and defenses: CSRF, XSS token theft, IDOR, JWT and session pitfalls |
+
+MCP authorization (built on 04, 06 and 08) now lives in its own project: `mcp-lab`.
 
 ## Where does the first credential come from?
 
@@ -36,5 +37,5 @@ Someone has to prove who they are at least once, with something the server alrea
 The pattern is always the same: **a long-lived secret is used rarely to get a short-lived pass, and the short-lived pass is used often.**
 
 ## Status
-- Notes: 01–10 done
+- Notes: 01–09 done (MCP auth moved to `mcp-lab`)
 - Code: not started (notes only for now)

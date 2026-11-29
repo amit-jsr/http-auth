@@ -77,7 +77,7 @@ bQVm6F7XY06ii8SmKmG2aobbztgjZkbXIIr33UT49Os
 6. Read sub → this request is from "amit"
 ```
 
-The alg check in step 2 matters: see "JWT `alg: none`" and algorithm confusion in [09_attacks](../09_attacks/notes.md).
+The alg check in step 2 matters: see "JWT `alg: none`" and algorithm confusion in [09_security](../09_security/notes.md).
 
 There's **no database lookup**: the user info is inside the token, and the signature proves the server created it.
 
@@ -159,7 +159,7 @@ Refresh tokens are usually **opaque and stored server-side** (as a hash), which 
 
 Logging out means the client deletes its tokens, and the server marks the refresh token as invalid. A JWT access token that was already issued stays valid until `exp`, which is why it's short-lived.
 
-Where the client stores the tokens (memory, cookie, `localStorage`) decides which attacks apply. See [09_attacks](../09_attacks/notes.md).
+Where the client stores the tokens (memory, cookie, `localStorage`) decides which attacks apply. See [09_security](../09_security/notes.md).
 
 ## The pattern behind all of this
 

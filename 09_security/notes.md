@@ -1,4 +1,4 @@
-# Security attacks on auth
+# Auth security: common attacks and their defenses
 
 ### Attack 1: CSRF (Cross-Site Request Forgery)
 
